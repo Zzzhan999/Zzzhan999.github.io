@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>张佳霖 - 个人网站</title>
+    <title>ZZZHAN - CTF 题解分享</title>
     <style>
         :root {
             --bg-primary: #0a0a1a;
@@ -13,6 +13,12 @@
             --text-secondary: #8888aa;
             --accent-1: #6c63ff;
             --accent-2: #00d4ff;
+            --accent-crypto: #ff6b6b;
+            --accent-web: #00d4ff;
+            --accent-pwn: #ffa500;
+            --accent-reverse: #6c63ff;
+            --accent-misc: #50fa7b;
+            --accent-forensics: #ff79c6;
             --gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
             --glass: rgba(255,255,255,0.05);
             --glass-border: rgba(255,255,255,0.08);
@@ -20,7 +26,6 @@
         }
 
         * { margin:0; padding:0; box-sizing:border-box; }
-
         html { scroll-behavior: smooth; }
 
         body {
@@ -231,6 +236,45 @@
             to { opacity:1; transform: translateY(0); }
         }
 
+        /* ===== STATS ===== */
+        .stats-section {
+            padding: 4rem 5%;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(108,99,255,0.1);
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.3rem;
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
         /* ===== SECTIONS ===== */
         section { position: relative; z-index: 1; }
         .section-header {
@@ -260,7 +304,6 @@
             border-radius: 2px;
         }
 
-        /* reveal animation */
         .reveal {
             opacity: 0;
             transform: translateY(40px);
@@ -269,6 +312,174 @@
         .reveal.visible {
             opacity: 1;
             transform: translateY(0);
+        }
+
+        /* ===== CATEGORY CARDS ===== */
+        .category-section { padding: 6rem 5%; max-width: 1200px; margin: 0 auto; }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .category-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            text-decoration: none;
+            color: var(--text-primary);
+            display: flex; flex-direction: column;
+            align-items: center; gap: 0.8rem;
+        }
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .category-icon {
+            width: 60px; height: 60px;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .category-card h3 {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        .category-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        .category-count {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .cat-web .category-icon { background: rgba(0,212,255,0.15); color: var(--accent-web); }
+        .cat-web:hover { border-color: var(--accent-web); }
+        .cat-web .category-count { background: rgba(0,212,255,0.15); color: var(--accent-web); }
+
+        .cat-crypto .category-icon { background: rgba(255,107,107,0.15); color: var(--accent-crypto); }
+        .cat-crypto:hover { border-color: var(--accent-crypto); }
+        .cat-crypto .category-count { background: rgba(255,107,107,0.15); color: var(--accent-crypto); }
+
+        .cat-pwn .category-icon { background: rgba(255,165,0,0.15); color: var(--accent-pwn); }
+        .cat-pwn:hover { border-color: var(--accent-pwn); }
+        .cat-pwn .category-count { background: rgba(255,165,0,0.15); color: var(--accent-pwn); }
+
+        .cat-reverse .category-icon { background: rgba(108,99,255,0.15); color: var(--accent-reverse); }
+        .cat-reverse:hover { border-color: var(--accent-reverse); }
+        .cat-reverse .category-count { background: rgba(108,99,255,0.15); color: var(--accent-reverse); }
+
+        .cat-misc .category-icon { background: rgba(80,250,123,0.15); color: var(--accent-misc); }
+        .cat-misc:hover { border-color: var(--accent-misc); }
+        .cat-misc .category-count { background: rgba(80,250,123,0.15); color: var(--accent-misc); }
+
+        .cat-forensics .category-icon { background: rgba(255,121,198,0.15); color: var(--accent-forensics); }
+        .cat-forensics:hover { border-color: var(--accent-forensics); }
+        .cat-forensics .category-count { background: rgba(255,121,198,0.15); color: var(--accent-forensics); }
+
+        /* ===== RECENT WRITEUPS ===== */
+        .writeups-section { padding: 6rem 5%; max-width: 1200px; margin: 0 auto; }
+        .writeups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+        @media (max-width: 480px) {
+            .writeups-grid { grid-template-columns: 1fr; }
+        }
+        .writeup-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform 0.4s, box-shadow 0.4s;
+            text-decoration: none;
+            color: var(--text-primary);
+            display: flex; flex-direction: column;
+        }
+        .writeup-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(108,99,255,0.15);
+        }
+        .writeup-img-wrapper { overflow: hidden; position: relative; }
+        .writeup-img {
+            width: 100%; height: 180px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        .writeup-card:hover .writeup-img { transform: scale(1.05); }
+        .writeup-badge {
+            position: absolute;
+            top: 1rem; left: 1rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        .badge-web { background: rgba(0,212,255,0.2); color: var(--accent-web); border: 1px solid rgba(0,212,255,0.3); }
+        .badge-crypto { background: rgba(255,107,107,0.2); color: var(--accent-crypto); border: 1px solid rgba(255,107,107,0.3); }
+        .badge-pwn { background: rgba(255,165,0,0.2); color: var(--accent-pwn); border: 1px solid rgba(255,165,0,0.3); }
+        .badge-reverse { background: rgba(108,99,255,0.2); color: var(--accent-reverse); border: 1px solid rgba(108,99,255,0.3); }
+        .badge-misc { background: rgba(80,250,123,0.2); color: var(--accent-misc); border: 1px solid rgba(80,250,123,0.3); }
+        .badge-forensics { background: rgba(255,121,198,0.2); color: var(--accent-forensics); border: 1px solid rgba(255,121,198,0.3); }
+
+        .writeup-difficulty {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--glass-border);
+        }
+        .diff-easy { color: #50fa7b; }
+        .diff-medium { color: #ffa500; }
+        .diff-hard { color: #ff6b6b; }
+
+        .writeup-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .writeup-body h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+        .writeup-body .writeup-event {
+            color: var(--accent-2);
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+        }
+        .writeup-body p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.2rem;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+        .writeup-link {
+            display: inline-flex;
+            align-items: center; gap: 0.4rem;
+            color: var(--accent-2);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: gap 0.3s;
+        }
+        .writeup-link:hover { gap: 0.8rem; }
+
+        .view-all-btn {
+            display: flex; justify-content: center;
+            margin-top: 3rem;
         }
 
         /* ===== ABOUT ===== */
@@ -331,180 +542,6 @@
             background: rgba(108,99,255,0.15);
             transform: translateY(-2px);
         }
-
-        /* ===== SKILLS ===== */
-        .skills-section {
-            padding: 6rem 5%;
-            background: var(--bg-secondary);
-        }
-        .skills-container {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-        .skill-card {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 2rem;
-            backdrop-filter: blur(10px);
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-        .skill-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 40px rgba(108,99,255,0.1);
-        }
-        .skill-icon {
-            font-size: 2rem;
-            margin-bottom: 1rem;
-        }
-        .skill-card h3 {
-            font-size: 1.2rem;
-            margin-bottom: 1rem;
-        }
-        .skill-bar {
-            height: 6px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 3px;
-            overflow: hidden;
-            margin-bottom: 0.5rem;
-        }
-        .skill-fill {
-            height: 100%;
-            background: var(--gradient);
-            border-radius: 3px;
-            width: 0;
-            transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
-        }
-        .skill-fill.animated { /* width set via inline style */ }
-        .skill-percent {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            text-align: right;
-        }
-
-        /* ===== PROJECTS ===== */
-        .projects-section { padding: 6rem 5%; max-width: 1200px; margin: 0 auto; }
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-            gap: 2rem;
-        }
-        @media (max-width: 480px) {
-            .projects-grid { grid-template-columns: 1fr; }
-        }
-        .project-card {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            overflow: hidden;
-            backdrop-filter: blur(10px);
-            transition: transform 0.4s, box-shadow 0.4s;
-        }
-        .project-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 60px rgba(108,99,255,0.15);
-        }
-        .project-img {
-            width: 100%; height: 200px;
-            object-fit: cover;
-            transition: transform 0.5s;
-        }
-        .project-card:hover .project-img { transform: scale(1.05); }
-        .project-img-wrapper { overflow: hidden; }
-        .project-body { padding: 1.5rem; }
-        .project-body h3 {
-            font-size: 1.2rem;
-            margin-bottom: 0.8rem;
-        }
-        .project-body p {
-            color: var(--text-secondary);
-            line-height: 1.7;
-            margin-bottom: 1.2rem;
-            font-size: 0.95rem;
-        }
-        .project-link {
-            display: inline-flex;
-            align-items: center; gap: 0.4rem;
-            color: var(--accent-2);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: gap 0.3s;
-        }
-        .project-link:hover { gap: 0.8rem; }
-
-        /* ===== TIMELINE ===== */
-        .timeline-section {
-            padding: 6rem 5%;
-            background: var(--bg-secondary);
-        }
-        .timeline-container {
-            max-width: 800px;
-            margin: 0 auto;
-            position: relative;
-        }
-        .timeline-container::before {
-            content: '';
-            position: absolute;
-            left: 50%; top: 0; bottom: 0;
-            width: 2px;
-            background: var(--gradient);
-            transform: translateX(-50%);
-        }
-        @media (max-width: 768px) {
-            .timeline-container::before { left: 20px; }
-        }
-        .timeline-item {
-            display: flex;
-            margin-bottom: 3rem;
-            position: relative;
-        }
-        .timeline-item:nth-child(odd) { justify-content: flex-start; padding-right: calc(50% + 30px); text-align: right; }
-        .timeline-item:nth-child(even) { justify-content: flex-end; padding-left: calc(50% + 30px); }
-        @media (max-width: 768px) {
-            .timeline-item, .timeline-item:nth-child(odd), .timeline-item:nth-child(even) {
-                justify-content: flex-start;
-                padding-left: 50px;
-                padding-right: 0;
-                text-align: left;
-            }
-        }
-        .timeline-dot {
-            position: absolute;
-            left: 50%; top: 10px;
-            width: 14px; height: 14px;
-            background: var(--accent-1);
-            border-radius: 50%;
-            border: 3px solid var(--bg-secondary);
-            transform: translateX(-50%);
-            z-index: 2;
-            box-shadow: 0 0 15px rgba(108,99,255,0.4);
-        }
-        @media (max-width: 768px) {
-            .timeline-dot { left: 20px; }
-        }
-        .timeline-content {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            backdrop-filter: blur(10px);
-            transition: transform 0.3s;
-        }
-        .timeline-content:hover { transform: translateY(-3px); }
-        .timeline-date {
-            font-size: 0.85rem;
-            color: var(--accent-2);
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-        }
-        .timeline-content h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
-        .timeline-content p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; }
 
         /* ===== CONTACT ===== */
         .contact-section { padding: 6rem 5%; max-width: 900px; margin: 0 auto; }
@@ -644,13 +681,10 @@
         <a href="#home" class="nav-logo">ZZZHAN</a>
         <ul class="nav-links" id="navLinks">
             <li><a href="#home">首页</a></li>
+            <li><a href="ctf.html">CTF题解</a></li>
+            <li><a href="#categories">分类</a></li>
             <li><a href="#about">关于我</a></li>
-            <li><a href="#skills">技能</a></li>
-            <li><a href="#projects">作品集</a></li>
-            <li><a href="#timeline">经历</a></li>
             <li><a href="#contact">联系我</a></li>
-            <li><a href="ai.html">AI 助手</a></li>
-            <li><a href="copywriter.html">文案生成</a></li>
         </ul>
         <button class="hamburger" id="hamburger" aria-label="菜单">
             <span></span><span></span><span></span>
@@ -661,18 +695,153 @@
     <section id="home" class="hero">
         <div class="glow-orb glow-1"></div>
         <div class="glow-orb glow-2"></div>
-        <p class="hero-greeting">Welcome to my world</p>
-        <h1 class="hero-name">张佳霖</h1>
+        <p class="hero-greeting">Welcome to my CTF world</p>
+        <h1 class="hero-name">ZZZHAN</h1>
         <div class="hero-typed">
             <span id="typedText"></span><span class="typed-cursor"></span>
         </div>
         <div class="hero-btns">
-            <a href="#projects" class="btn btn-primary">查看作品</a>
-            <a href="#contact" class="btn btn-outline">联系我</a>
+            <a href="ctf.html" class="btn btn-primary">浏览题解</a>
+            <a href="#categories" class="btn btn-outline">分类导航</a>
         </div>
         <div class="scroll-indicator">
             <span>向下滚动</span>
             <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card reveal">
+                <div class="stat-number" data-target="42">0</div>
+                <div class="stat-label">已解题数</div>
+            </div>
+            <div class="stat-card reveal">
+                <div class="stat-number" data-target="8">0</div>
+                <div class="stat-label">参赛次数</div>
+            </div>
+            <div class="stat-card reveal">
+                <div class="stat-number" data-target="6">0</div>
+                <div class="stat-label">涉及分类</div>
+            </div>
+            <div class="stat-card reveal">
+                <div class="stat-number" data-target="15">0</div>
+                <div class="stat-label">题解文章</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section id="categories" class="category-section">
+        <div class="section-header reveal">
+            <h2>题目 <span>分类</span></h2>
+            <p>按 CTF 方向浏览题解</p>
+            <div class="section-divider"></div>
+        </div>
+        <div class="category-grid">
+            <a href="ctf.html?cat=web" class="category-card cat-web reveal">
+                <div class="category-icon">W</div>
+                <h3>Web</h3>
+                <p>SQL注入、XSS、SSRF、反序列化等</p>
+                <span class="category-count">5 题</span>
+            </a>
+            <a href="ctf.html?cat=crypto" class="category-card cat-crypto reveal">
+                <div class="category-icon">C</div>
+                <h3>Crypto</h3>
+                <p>RSA、AES、古典密码、哈希碰撞等</p>
+                <span class="category-count">3 题</span>
+            </a>
+            <a href="ctf.html?cat=pwn" class="category-card cat-pwn reveal">
+                <div class="category-icon">P</div>
+                <h3>Pwn</h3>
+                <p>栈溢出、堆利用、格式化字符串等</p>
+                <span class="category-count">2 题</span>
+            </a>
+            <a href="ctf.html?cat=reverse" class="category-card cat-reverse reveal">
+                <div class="category-icon">R</div>
+                <h3>Reverse</h3>
+                <p>逆向分析、脱壳、算法还原等</p>
+                <span class="category-count">2 题</span>
+            </a>
+            <a href="ctf.html?cat=misc" class="category-card cat-misc reveal">
+                <div class="category-icon">M</div>
+                <h3>Misc</h3>
+                <p>隐写、流量分析、编码解码等</p>
+                <span class="category-count">2 题</span>
+            </a>
+            <a href="ctf.html?cat=forensics" class="category-card cat-forensics reveal">
+                <div class="category-icon">F</div>
+                <h3>Forensics</h3>
+                <p>磁盘取证、内存分析、日志审计等</p>
+                <span class="category-count">1 题</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- RECENT WRITEUPS -->
+    <section class="writeups-section">
+        <div class="section-header reveal">
+            <h2>最新 <span>题解</span></h2>
+            <p>近期更新的 CTF 题目解析</p>
+            <div class="section-divider"></div>
+        </div>
+        <div class="writeups-grid">
+            <a href="posts/post4.html" class="writeup-card reveal">
+                <div class="writeup-img-wrapper">
+                    <img src="https://picsum.photos/600/400?random=4" class="writeup-img" alt="AES-GCM">
+                    <span class="writeup-badge badge-crypto">Crypto</span>
+                    <span class="writeup-difficulty diff-medium">Medium</span>
+                </div>
+                <div class="writeup-body">
+                    <h3>MOE CTF - 成绩查询系统</h3>
+                    <div class="writeup-event">MOE CTF 2026</div>
+                    <p>分析前端 AES-GCM 加密逻辑，利用弱密钥漏洞（学号生成 Key）解密学生数据。</p>
+                    <span class="writeup-link">阅读题解 &rarr;</span>
+                </div>
+            </a>
+            <a href="posts/post5.html" class="writeup-card reveal">
+                <div class="writeup-img-wrapper">
+                    <img src="https://picsum.photos/600/400?random=20" class="writeup-img" alt="SQL注入">
+                    <span class="writeup-badge badge-web">Web</span>
+                    <span class="writeup-difficulty diff-easy">Easy</span>
+                </div>
+                <div class="writeup-body">
+                    <h3>基础 SQL 注入 - 登录绕过</h3>
+                    <div class="writeup-event">BUUCTF</div>
+                    <p>经典的 SQL 注入登录绕过题目，利用万能密码和注释符实现身份验证绕过。</p>
+                    <span class="writeup-link">阅读题解 &rarr;</span>
+                </div>
+            </a>
+            <a href="posts/post6.html" class="writeup-card reveal">
+                <div class="writeup-img-wrapper">
+                    <img src="https://picsum.photos/600/400?random=21" class="writeup-img" alt="RSA">
+                    <span class="writeup-badge badge-crypto">Crypto</span>
+                    <span class="writeup-difficulty diff-hard">Hard</span>
+                </div>
+                <div class="writeup-body">
+                    <h3>RSA 共模攻击 - 双密钥解密</h3>
+                    <div class="writeup-event">CTFShow</div>
+                    <p>同一明文用两个不同公钥加密，利用扩展欧几里得算法恢复明文。</p>
+                    <span class="writeup-link">阅读题解 &rarr;</span>
+                </div>
+            </a>
+            <a href="posts/post7.html" class="writeup-card reveal">
+                <div class="writeup-img-wrapper">
+                    <img src="https://picsum.photos/600/400?random=22" class="writeup-img" alt="隐写">
+                    <span class="writeup-badge badge-misc">Misc</span>
+                    <span class="writeup-difficulty diff-easy">Easy</span>
+                </div>
+                <div class="writeup-body">
+                    <h3>图片隐写 - LSB 隐藏信息提取</h3>
+                    <div class="writeup-event">攻防世界</div>
+                    <p>利用 LSB（最低有效位）算法在图片像素中隐藏 Flag，使用工具提取隐藏数据。</p>
+                    <span class="writeup-link">阅读题解 &rarr;</span>
+                </div>
+            </a>
+        </div>
+        <div class="view-all-btn reveal">
+            <a href="ctf.html" class="btn btn-outline">查看全部题解</a>
         </div>
     </section>
 
@@ -684,163 +853,20 @@
         </div>
         <div class="about-grid">
             <div class="about-avatar reveal">
-                <img src="https://picsum.photos/600/600?random=99" alt="张佳霖">
+                <img src="https://picsum.photos/600/600?random=99" alt="ZZZHAN">
             </div>
             <div class="about-content reveal">
-                <h3>你好，我是张佳霖</h3>
-                <p>一名热爱技术与创造的前端开发者。我相信代码不仅是工具，更是表达创意的方式。</p>
-                <p>我热衷于探索新技术，将设计美学与工程实践结合，打造令人愉悦的数字体验。无论是精致的用户界面，还是流畅的交互设计，都让我充满热情。</p>
-                <p>在工作之余，我喜欢摄影、旅行和阅读，这些爱好不断为我注入灵感。</p>
+                <h3>CTF Player & Security Enthusiast</h3>
+                <p>一名热爱信息安全与 CTF 竞赛的玩家。在解题过程中不断学习密码学、Web 安全、逆向工程等领域的知识。</p>
+                <p>这个网站用于分享我参加各类 CTF 比赛的题解和学习笔记，希望能帮助到同样在入门 CTF 的朋友们。每道题都会尽量写出完整的分析思路和解题流程。</p>
+                <p>如果你也在打 CTF，欢迎交流讨论，一起进步！</p>
                 <div class="tag-cloud">
-                    <span class="tag">前端开发</span>
-                    <span class="tag">UI/UX 设计</span>
-                    <span class="tag">摄影</span>
-                    <span class="tag">旅行</span>
-                    <span class="tag">开源爱好者</span>
-                    <span class="tag">终身学习者</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section id="skills" class="skills-section">
-        <div class="skills-container">
-            <div class="section-header reveal">
-                <h2>我的 <span>技能</span></h2>
-                <p>持续学习，不断进化</p>
-                <div class="section-divider"></div>
-            </div>
-            <div class="skills-grid">
-                <div class="skill-card reveal">
-                    <div class="skill-icon">&#60;/&#62;</div>
-                    <h3>HTML / CSS</h3>
-                    <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
-                    <div class="skill-percent">90%</div>
-                </div>
-                <div class="skill-card reveal">
-                    <div class="skill-icon">{ }</div>
-                    <h3>JavaScript</h3>
-                    <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
-                    <div class="skill-percent">85%</div>
-                </div>
-                <div class="skill-card reveal">
-                    <div class="skill-icon">&#9883;</div>
-                    <h3>React / Vue</h3>
-                    <div class="skill-bar"><div class="skill-fill" data-width="75%"></div></div>
-                    <div class="skill-percent">75%</div>
-                </div>
-                <div class="skill-card reveal">
-                    <div class="skill-icon">&#128013;</div>
-                    <h3>Python</h3>
-                    <div class="skill-bar"><div class="skill-fill" data-width="70%"></div></div>
-                    <div class="skill-percent">70%</div>
-                </div>
-                <div class="skill-card reveal">
-                    <div class="skill-icon">&#127912;</div>
-                    <h3>UI / UX 设计</h3>
-                    <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
-                    <div class="skill-percent">80%</div>
-                </div>
-                <div class="skill-card reveal">
-                    <div class="skill-icon">&#9881;</div>
-                    <h3>Git / DevOps</h3>
-                    <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
-                    <div class="skill-percent">65%</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section id="projects" class="projects-section">
-        <div class="section-header reveal">
-            <h2>我的 <span>作品</span></h2>
-            <p>精选项目与博客文章</p>
-            <div class="section-divider"></div>
-        </div>
-        <div class="projects-grid">
-            <div class="project-card reveal">
-                <div class="project-img-wrapper">
-                    <img src="https://picsum.photos/600/400?random=1" class="project-img" alt="作品1">
-                </div>
-                <div class="project-body">
-                    <h3>学习笔记：HTML/CSS 入门</h3>
-                    <p>从零开始学习前端开发的心路历程，记录踩过的坑和收获的经验。</p>
-                    <a href="posts/post1.html" class="project-link">阅读全文 &rarr;</a>
-                </div>
-            </div>
-            <div class="project-card reveal">
-                <div class="project-img-wrapper">
-                    <img src="https://picsum.photos/600/400?random=2" class="project-img" alt="作品2">
-                </div>
-                <div class="project-body">
-                    <h3>JavaScript 实战技巧</h3>
-                    <p>分享一些实用的 JS 编程技巧和最佳实践，提升代码质量。</p>
-                    <a href="posts/post2.html" class="project-link">阅读全文 &rarr;</a>
-                </div>
-            </div>
-            <div class="project-card reveal">
-                <div class="project-img-wrapper">
-                    <img src="https://picsum.photos/600/400?random=3" class="project-img" alt="作品3">
-                </div>
-                <div class="project-body">
-                    <h3>个人网站搭建指南</h3>
-                    <p>如何从零搭建一个现代化的个人网站，包含完整的技术选型和部署流程。</p>
-                    <a href="posts/post3.html" class="project-link">阅读全文 &rarr;</a>
-                </div>
-            </div>
-            <div class="project-card reveal">
-                <div class="project-img-wrapper">
-                    <img src="https://picsum.photos/600/400?random=4" class="project-img" alt="作品4">
-                </div>
-                <div class="project-body">
-                    <h3>密码学笔记：AES-GCM 加密算法分析</h3>
-                    <p>从 MOE CTF 成绩查询系统分析 AES-GCM 加密流程，学习 Key、IV、Authentication Tag 以及弱密钥漏洞。</p>
-                    <a href="posts/post4.html" class="project-link">阅读全文 &rarr;</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- TIMELINE -->
-    <section id="timeline" class="timeline-section">
-        <div class="section-header reveal">
-            <h2>我的 <span>经历</span></h2>
-            <p>成长路上的每一步</p>
-            <div class="section-divider"></div>
-        </div>
-        <div class="timeline-container">
-            <div class="timeline-item reveal">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-date">2024 - 至今</div>
-                    <h3>前端开发工程师</h3>
-                    <p>负责公司核心产品的前端开发，使用 React/Vue 技术栈，持续优化用户体验。</p>
-                </div>
-            </div>
-            <div class="timeline-item reveal">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-date">2023 - 2024</div>
-                    <h3>前端开发实习生</h3>
-                    <p>参与多个项目的开发，积累了丰富的实战经验，快速成长为团队核心成员。</p>
-                </div>
-            </div>
-            <div class="timeline-item reveal">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-date">2020 - 2024</div>
-                    <h3>计算机科学与技术</h3>
-                    <p>系统学习计算机基础知识，参与多个课程项目和编程竞赛，打下坚实的技术基础。</p>
-                </div>
-            </div>
-            <div class="timeline-item reveal">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <div class="timeline-date">2020</div>
-                    <h3>写下第一行代码</h3>
-                    <p>与编程的初次相遇，从此打开了一个全新的世界。从 Hello World 开始，踏上了技术之旅。</p>
+                    <span class="tag">CTF</span>
+                    <span class="tag">Web安全</span>
+                    <span class="tag">密码学</span>
+                    <span class="tag">逆向工程</span>
+                    <span class="tag">Pwn</span>
+                    <span class="tag">Misc</span>
                 </div>
             </div>
         </div>
@@ -850,7 +876,7 @@
     <section id="contact" class="contact-section">
         <div class="section-header reveal">
             <h2>联系 <span>我</span></h2>
-            <p>期待与你交流</p>
+            <p>期待与你交流 CTF 与安全话题</p>
             <div class="section-divider"></div>
         </div>
         <div class="contact-grid">
@@ -859,7 +885,7 @@
                     <div class="contact-icon">&#9993;</div>
                     <div>
                         <h4>邮箱</h4>
-                        <p>Zzzhan999@gamil.com</p>
+                        <p>Zzzhan999@gmail.com</p>
                     </div>
                 </div>
                 <div class="contact-info-item">
@@ -896,12 +922,11 @@
     <footer>
         <div class="footer-socials">
             <a href="https://github.com/Zzzhan999" target="_blank" class="social-link" title="GitHub">&#128187;</a>
-            <a href="mailto:Zzzhan999@gamil.com" class="social-link" title="邮箱">&#9993;</a>
-            <a href="ai.html" class="social-link" title="AI 助手">&#129302;</a>
+            <a href="mailto:Zzzhan999@gmail.com" class="social-link" title="邮箱">&#9993;</a>
         </div>
         <div class="footer-text">
-            <p>&copy; 2026 张佳霖 - 个人网站</p>
-            <p>用 ❤ 和代码构建</p>
+            <p>&copy; 2026 ZZZHAN - CTF 题解分享</p>
+            <p>用代码与安全构建</p>
         </div>
     </footer>
 
@@ -983,7 +1008,7 @@
 
         // ===== TYPED TEXT =====
         (function() {
-            const texts = ['前端开发者', 'UI/UX 爱好者', '终身学习者', '创意探索者'];
+            const texts = ['CTF Player', 'Crypto Enthusiast', 'Web Security', 'Reverse Engineer', 'Pwn Learner'];
             const el = document.getElementById('typedText');
             let textIdx = 0, charIdx = 0, deleting = false;
 
@@ -1034,9 +1059,19 @@
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
-                    // animate skill bars
-                    entry.target.querySelectorAll('.skill-fill').forEach(bar => {
-                        bar.style.width = bar.dataset.width;
+                    // animate stat numbers
+                    entry.target.querySelectorAll('.stat-number').forEach(stat => {
+                        const target = parseInt(stat.dataset.target);
+                        let current = 0;
+                        const step = Math.max(1, Math.floor(target / 30));
+                        const timer = setInterval(() => {
+                            current += step;
+                            if (current >= target) {
+                                current = target;
+                                clearInterval(timer);
+                            }
+                            stat.textContent = current;
+                        }, 30);
                     });
                 }
             });
