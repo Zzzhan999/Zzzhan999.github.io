@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AES-GCM 加密算法学习笔记 - 张佳霖的个人网站</title>
+    <title>MOE CTF - 成绩查询系统 (AES-GCM) - ZZZHAN CTF</title>
+    <!-- highlight.js for code highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <style>
         :root {
             --bg-primary: #0a0a1a;
@@ -12,6 +15,12 @@
             --text-secondary: #8888aa;
             --accent-1: #6c63ff;
             --accent-2: #00d4ff;
+            --accent-crypto: #ff6b6b;
+            --accent-web: #00d4ff;
+            --accent-pwn: #ffa500;
+            --accent-reverse: #6c63ff;
+            --accent-misc: #50fa7b;
+            --accent-forensics: #ff79c6;
             --gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
             --glass: rgba(255,255,255,0.05);
             --glass-border: rgba(255,255,255,0.08);
@@ -32,6 +41,7 @@
         ::-webkit-scrollbar-track { background: var(--bg-primary); }
         ::-webkit-scrollbar-thumb { background: var(--accent-1); border-radius: 3px; }
 
+        /* NAV */
         nav {
             position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
             padding: 1rem 5%;
@@ -91,27 +101,64 @@
             .nav-links a { font-size: 1.2rem; }
         }
 
+        /* ARTICLE */
         .article-page {
-            padding-top: 6rem;
-            max-width: 800px;
+            padding-top: 5rem;
+            max-width: 850px;
             margin: 0 auto;
             padding-left: 2rem;
             padding-right: 2rem;
         }
 
+        /* CHALLENGE INFO BOX */
+        .challenge-info {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+        .info-item {
+            text-align: center;
+        }
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.3rem;
+        }
+        .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .info-value.cat-crypto { color: var(--accent-crypto); }
+        .info-value.cat-web { color: var(--accent-web); }
+        .info-value.cat-pwn { color: var(--accent-pwn); }
+        .info-value.cat-reverse { color: var(--accent-reverse); }
+        .info-value.cat-misc { color: var(--accent-misc); }
+        .info-value.cat-forensics { color: var(--accent-forensics); }
+        .info-value.diff-easy { color: #50fa7b; }
+        .info-value.diff-medium { color: #ffa500; }
+        .info-value.diff-hard { color: #ff6b6b; }
+
         .article-header {
             text-align: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
             animation: fadeUp 0.8s ease;
         }
         .article-category {
             display: inline-block;
             padding: 0.3rem 1rem;
-            background: rgba(108,99,255,0.15);
-            border: 1px solid rgba(108,99,255,0.2);
+            background: rgba(255,107,107,0.15);
+            border: 1px solid rgba(255,107,107,0.2);
             border-radius: 50px;
             font-size: 0.85rem;
-            color: var(--accent-2);
+            color: var(--accent-crypto);
             margin-bottom: 1rem;
         }
         .article-title {
@@ -135,11 +182,12 @@
         .article-cover {
             width: 100%;
             border-radius: 16px;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
             box-shadow: 0 10px 40px rgba(0,0,0,0.3);
             animation: fadeUp 0.8s 0.2s ease both;
         }
 
+        /* ARTICLE BODY */
         .article-body { animation: fadeUp 0.8s 0.4s ease both; }
         .article-body p {
             color: var(--text-primary);
@@ -151,6 +199,8 @@
             font-size: 1.5rem;
             margin: 2.5rem 0 1rem;
             color: var(--accent-2);
+            border-left: 3px solid var(--accent-1);
+            padding-left: 1rem;
         }
         .article-body h3 {
             font-size: 1.2rem;
@@ -191,6 +241,7 @@
             background: none;
             padding: 0;
             color: var(--text-primary);
+            font-size: 0.9rem;
         }
         .article-body ul, .article-body ol {
             margin: 1rem 0 1.5rem 1.5rem;
@@ -200,7 +251,78 @@
             margin-bottom: 0.5rem;
             font-size: 1.05rem;
         }
+        .article-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: var(--glass);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .article-body th, .article-body td {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .article-body th {
+            background: rgba(108,99,255,0.1);
+            color: var(--accent-2);
+            font-weight: 600;
+        }
+        .article-body td { color: var(--text-primary); }
 
+        /* FLAG COLLAPSE */
+        .flag-box {
+            background: rgba(255,107,107,0.08);
+            border: 1px solid rgba(255,107,107,0.2);
+            border-radius: 12px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        .flag-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .flag-header:hover { background: rgba(255,107,107,0.12); }
+        .flag-label {
+            color: var(--accent-crypto);
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .flag-toggle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            transition: transform 0.3s;
+        }
+        .flag-toggle.open { transform: rotate(180deg); }
+        .flag-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s, padding 0.4s;
+        }
+        .flag-content.open {
+            max-height: 200px;
+            padding: 0 1.5rem 1rem;
+        }
+        .flag-text {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #50fa7b;
+            font-size: 1rem;
+            word-break: break-all;
+        }
+
+        /* TAGS */
         .article-tags {
             display: flex; flex-wrap: wrap; gap: 0.6rem;
             margin: 3rem 0;
@@ -214,6 +336,7 @@
             color: var(--accent-2);
         }
 
+        /* NAV LINKS */
         .article-nav {
             display: flex; justify-content: space-between; gap: 1rem;
             margin: 3rem 0;
@@ -246,6 +369,7 @@
             border-color: var(--accent-1);
         }
 
+        /* FOOTER */
         footer {
             background: var(--bg-secondary);
             border-top: 1px solid var(--glass-border);
@@ -267,11 +391,10 @@
         <a href="../index.html" class="nav-logo">ZZZHAN</a>
         <ul class="nav-links" id="navLinks">
             <li><a href="../index.html">首页</a></li>
+            <li><a href="../ctf.html">CTF题解</a></li>
+            <li><a href="../index.html#categories">分类</a></li>
             <li><a href="../index.html#about">关于我</a></li>
-            <li><a href="../index.html#skills">技能</a></li>
-            <li><a href="../index.html#projects">作品集</a></li>
             <li><a href="../index.html#contact">联系我</a></li>
-            <li><a href="../ai.html">AI 助手</a></li>
         </ul>
         <button class="hamburger" id="hamburger" aria-label="菜单">
             <span></span><span></span><span></span>
@@ -279,13 +402,37 @@
     </nav>
 
     <article class="article-page">
+        <!-- CHALLENGE INFO -->
+        <div class="challenge-info">
+            <div class="info-item">
+                <div class="info-label">赛事</div>
+                <div class="info-value">MOE CTF 2026</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">分类</div>
+                <div class="info-value cat-crypto">Crypto</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">难度</div>
+                <div class="info-value diff-medium">Medium</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">分值</div>
+                <div class="info-value">200 pts</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">附件</div>
+                <div class="info-value">无</div>
+            </div>
+        </div>
+
         <div class="article-header">
-            <div class="article-category">学习笔记</div>
-            <h1 class="article-title">AES-GCM 加密算法学习笔记</h1>
+            <div class="article-category">Crypto / Web</div>
+            <h1 class="article-title">MOE CTF - 成绩查询系统 (AES-GCM)</h1>
             <div class="article-meta">
                 <span>&#128197; 2026-09-10</span>
                 <span>&#128337; 阅读约 15 分钟</span>
-                <span>&#128100; 张佳霖</span>
+                <span>&#128100; ZZZHAN</span>
             </div>
         </div>
 
@@ -293,614 +440,185 @@
 
         <div class="article-body">
 
-<p>
-AES-GCM（Advanced Encryption Standard - Galois/Counter Mode）
-是一种现代认证加密算法（AEAD），广泛应用于 HTTPS、API 数据保护、Web 加密等场景。
-在 CTF 中，经常通过分析前端 JavaScript 加密逻辑，寻找密钥管理漏洞。
-</p>
-
-
-<h2>AES是什么？</h2>
-
-<p>
-AES（Advanced Encryption Standard），中文称为高级加密标准，
-是一种对称加密算法。
-</p>
-
-<p>
-对称加密的特点是：
-<strong>加密密钥和解密密钥相同。</strong>
-</p>
-
-
-<pre><code>
-明文
- |
- | Key
- ↓
-AES加密
- |
- ↓
-密文
-
-
-密文
- |
- | Key
- ↓
-AES解密
- |
- ↓
-明文
-</code></pre>
-
-
-
-<h2>对称加密简介</h2>
-
-<p>
-对称加密相比非对称加密速度更快，
-因此大量应用于数据传输和存储保护。
-</p>
-
-
-<table>
-
-<tr>
-<th>算法</th>
-<th>说明</th>
-</tr>
-
-<tr>
-<td>AES</td>
-<td>目前最常用的对称加密算法</td>
-</tr>
-
-<tr>
-<td>DES</td>
-<td>已经不安全</td>
-</tr>
-
-<tr>
-<td>3DES</td>
-<td>DES增强版本</td>
-</tr>
-
-<tr>
-<td>SM4</td>
-<td>国产密码算法</td>
-</tr>
-
-</table>
-
-
-
-<h2>AES密钥长度</h2>
-
-<p>
-AES支持三种密钥长度：
-</p>
-
-
-<table>
-
-<tr>
-<th>类型</th>
-<th>密钥长度</th>
-</tr>
-
-<tr>
-<td>AES-128</td>
-<td>128 bit</td>
-</tr>
-
-<tr>
-<td>AES-192</td>
-<td>192 bit</td>
-</tr>
-
-<tr>
-<td>AES-256</td>
-<td>256 bit</td>
-</tr>
-
-</table>
-
-
-<p>
-AES-256需要32字节密钥：
-</p>
-
-
-<pre><code>
-256 bit = 32 byte
-</code></pre>
-
-
-
-
-<h2>AES工作模式</h2>
-
-
-<p>
-AES算法本身只负责数据加密，
-实际应用需要结合不同工作模式。
-</p>
-
-
-<table>
-
-<tr>
-<th>模式</th>
-<th>特点</th>
-</tr>
-
-<tr>
-<td>ECB</td>
-<td>简单但存在安全问题</td>
-</tr>
-
-<tr>
-<td>CBC</td>
-<td>需要初始化向量 IV</td>
-</tr>
-
-<tr>
-<td>CTR</td>
-<td>流加密模式</td>
-</tr>
-
-<tr>
-<td>GCM</td>
-<td>认证加密模式</td>
-</tr>
-
-</table>
-
-
-
-
-<h2>AES-GCM原理</h2>
-
-
-<p>
-AES-GCM是一种AEAD（Authenticated Encryption with Associated Data）
-认证加密算法。
-</p>
-
-
-<p>
-相比普通AES加密，
-AES-GCM同时提供：
-</p>
-
-
-<ul>
-
-<li>
-数据保密性：防止别人读取数据
-</li>
-
-<li>
-数据完整性：检测数据是否被修改
-</li>
-
-</ul>
-
-
-
-<h2>AES-GCM组成</h2>
-
-
-<pre><code>
-输入:
-
-Key
-+
-IV
-+
-Plaintext
-+
-AAD(可选)
-
-
+            <h2>题目概述</h2>
+            <p>
+                该题通过前端 JavaScript 实现成绩查询功能。学生信息被 AES-GCM 加密后存储在网页中。
+                需要分析加密逻辑，找到漏洞并解密数据获取 Flag。
+            </p>
+
+            <h2>解题思路</h2>
+            <ol>
+                <li>分析前端 JavaScript 加密逻辑</li>
+                <li>确定 AES-GCM 的 Key、IV 来源</li>
+                <li>发现弱密钥漏洞（学号生成 Key）</li>
+                <li>编写解密脚本获取明文数据</li>
+            </ol>
+
+            <h2>AES-GCM 基础知识</h2>
+
+            <p>
+                AES-GCM（Advanced Encryption Standard - Galois/Counter Mode）
+                是一种现代认证加密算法（AEAD），广泛应用于 HTTPS、API 数据保护、Web 加密等场景。
+            </p>
+
+            <h3>对称加密简介</h3>
+            <p>对称加密的特点是：<strong>加密密钥和解密密钥相同。</strong></p>
+
+            <table>
+                <tr><th>算法</th><th>说明</th></tr>
+                <tr><td>AES</td><td>目前最常用的对称加密算法</td></tr>
+                <tr><td>DES</td><td>已经不安全</td></tr>
+                <tr><td>3DES</td><td>DES增强版本</td></tr>
+                <tr><td>SM4</td><td>国产密码算法</td></tr>
+            </table>
+
+            <h3>AES 密钥长度</h3>
+            <table>
+                <tr><th>类型</th><th>密钥长度</th></tr>
+                <tr><td>AES-128</td><td>128 bit</td></tr>
+                <tr><td>AES-192</td><td>192 bit</td></tr>
+                <tr><td>AES-256</td><td>256 bit</td></tr>
+            </table>
+
+            <h3>AES 工作模式</h3>
+            <table>
+                <tr><th>模式</th><th>特点</th></tr>
+                <tr><td>ECB</td><td>简单但存在安全问题</td></tr>
+                <tr><td>CBC</td><td>需要初始化向量 IV</td></tr>
+                <tr><td>CTR</td><td>流加密模式</td></tr>
+                <tr><td>GCM</td><td>认证加密模式</td></tr>
+            </table>
+
+            <h2>AES-GCM 原理</h2>
+            <p>AES-GCM 是一种 AEAD（Authenticated Encryption with Associated Data）认证加密算法，同时提供：</p>
+            <ul>
+                <li><strong>数据保密性</strong>：防止别人读取数据</li>
+                <li><strong>数据完整性</strong>：检测数据是否被修改</li>
+            </ul>
+
+            <h3>AES-GCM 组成</h3>
+            <pre><code class="language-text">输入: Key + IV + Plaintext + AAD(可选)
        ↓
-
-
-AES-GCM
-
-
+  AES-GCM
        ↓
-
-
-输出:
-
-Ciphertext
-+
-Authentication Tag
-</code></pre>
-
-
-
-
-<h2>Key（密钥）</h2>
-
-
-<p>
-Key 是AES加密的核心参数。
-</p>
-
-
-<p>
-AES-GCM的安全性高度依赖密钥管理。
-</p>
-
-
-<blockquote>
-算法安全 ≠ 系统安全。
-错误的密钥设计会导致安全漏洞。
-</blockquote>
-
-
-
-
-<h2>IV（初始化向量）</h2>
-
-
-<p>
-IV（Initialization Vector）
-中文称为初始化向量。
-</p>
-
-
-<p>
-它用于增加随机性，
-避免相同明文产生相同密文。
-</p>
-
-
-<pre><code>
-没有IV:
-
-成绩=100
-
-↓
-
-密文A
-
-
-成绩=100
-
-↓
-
-密文A
-
-
-加入IV:
-
-成绩=100 + IV1
-
-↓
-
-密文A
-
-
-成绩=100 + IV2
-
-↓
-
-密文B
-</code></pre>
-
-
-
-<p>
-AES-GCM推荐使用12字节IV。
-</p>
-
-
-
-
-<h2>Authentication Tag</h2>
-
-
-<p>
-AES-GCM除了生成密文，
-还会生成认证标签（Tag）。
-</p>
-
-
-<p>
-Tag用于检测：
-</p>
-
-
-<ul>
-
-<li>数据是否被修改</li>
-
-<li>密钥是否正确</li>
-
-<li>密文是否完整</li>
-
-</ul>
-
-
-
-
-<h2>Web Crypto API中的AES-GCM</h2>
-
-
-<pre><code>
-crypto.subtle.decrypt(
-{
-    name:"AES-GCM",
-    iv:iv
-},
-key,
-data
-)
-</code></pre>
-
-
-
-<table>
-
-<tr>
-<th>参数</th>
-<th>作用</th>
-</tr>
-
-
-<tr>
-<td>AES-GCM</td>
-<td>加密算法</td>
-</tr>
-
-
-<tr>
-<td>key</td>
-<td>AES密钥</td>
-</tr>
-
-
-<tr>
-<td>iv</td>
-<td>初始化向量</td>
-</tr>
-
-
-<tr>
-<td>data</td>
-<td>密文</td>
-</tr>
-
-
-</table>
-
-
-
-
-<h2>MOE CTF案例分析</h2>
-
-
-<p>
-该题通过前端JavaScript实现成绩查询功能。
-学生信息被AES-GCM加密后存储在网页中。
-</p>
-
-
-<h3>加密流程</h3>
-
-
-<pre><code>
-学生信息(JSON)
-
-↓
-
-AES-GCM加密
-
-↓
-
-Base64编码
-
-↓
-
-前端保存密文
-</code></pre>
-
-
-
-
-<h3>密钥生成</h3>
-
-
-<p>
-题目中使用学号生成AES密钥：
-</p>
-
-
-<pre><code>
-学号
-
-↓
-
-SHA-256
-
-↓
-
-32字节Hash
-
-↓
-
-AES-256 Key
-</code></pre>
-
-
-
-<p>
-最终：
-
-</p>
-
-
-<pre><code>
-Key = SHA256(学号)
-</code></pre>
-
-
-
-
-<h3>IV分析</h3>
-
-
-<p>
-Base64编码：
-</p>
-
-
-<pre><code>
-bW9lY3RmMjAyNml2
-</code></pre>
-
-
-<p>
-解码后：
-</p>
-
-
-<pre><code>
-moectf2026iv
-</code></pre>
-
-
-
-<h2>漏洞分析</h2>
-
-
-<p>
-AES-GCM算法本身是安全的，
-真正的问题在于密钥设计。
-</p>
-
-
-<p>
-如果密钥来源于：
-</p>
-
-
-<ul>
-
-<li>用户名</li>
-
-<li>学号</li>
-
-<li>手机号</li>
-
-<li>生日</li>
-
-</ul>
-
-
-<p>
-攻击者可以通过猜测输入生成Key，
-然后尝试解密。
-</p>
-
-
-
-<pre><code>
-猜测学号
-
-↓
-
-SHA256生成Key
-
-↓
-
-AES-GCM解密
-
-↓
-
-获取数据
-</code></pre>
-
-
-
-
-<h2>CTF分析思路</h2>
-
-
-<p>
-遇到AES-GCM加密题时，需要重点关注：
-</p>
-
-
-<ol>
-
-<li>Key在哪里生成？</li>
-
-<li>IV是否固定？</li>
-
-<li>密钥是否可预测？</li>
-
-<li>密文是否暴露在前端？</li>
-
-</ol>
-
-
-
-
-<h2>总结</h2>
-
-
-<p>
-AES-GCM是一种安全、高效的现代认证加密算法。
-</p>
-
-
-<p>
-但是实际安全性不仅取决于算法，
-更取决于密钥管理方式。
-</p>
-
-
-<blockquote>
-在CTF和真实安全场景中，
-很多漏洞不是出现在加密算法，
-而是出现在密钥设计。
-</blockquote>
-
-
-<p>
-分析加密系统时，首先应该思考：
-</p>
-
-
-<pre><code>
-Key从哪里来？
-
-是否可以预测？
-
-是否可以爆破？
-</code></pre>
-
-
-</div>
+输出: Ciphertext + Authentication Tag</code></pre>
+
+            <h2>漏洞分析</h2>
+
+            <h3>加密流程</h3>
+            <pre><code class="language-text">学生信息(JSON) → AES-GCM加密 → Base64编码 → 前端保存密文</code></pre>
+
+            <h3>密钥生成（漏洞所在）</h3>
+            <p>题目中使用学号生成 AES 密钥：</p>
+            <pre><code class="language-javascript">// 漏洞代码：学号 → SHA-256 → AES Key
+Key = SHA256(学号)</code></pre>
+
+            <blockquote>
+                算法安全 ≠ 系统安全。错误的密钥设计会导致安全漏洞。
+            </blockquote>
+
+            <h3>IV 分析</h3>
+            <p>Base64 编码的 IV：</p>
+            <pre><code class="language-text">bW9lY3RmMjAyNml2  →  解码后: moectf2026iv</code></pre>
+
+            <p>IV 是固定的，这意味着只要知道 Key 就可以解密。</p>
+
+            <h2>解题步骤</h2>
+
+            <h3>Step 1: 提取前端加密参数</h3>
+            <p>从页面源码中提取以下信息：</p>
+            <ul>
+                <li>密文（Base64 编码的 Ciphertext + Tag）</li>
+                <li>IV：<code>moectf2026iv</code>（12 字节）</li>
+                <li>加密算法：AES-GCM-256</li>
+            </ul>
+
+            <h3>Step 2: 确定密钥来源</h3>
+            <p>分析 JavaScript 代码发现 Key 由学号生成：</p>
+            <pre><code class="language-javascript">async function generateKey(studentId) {
+    const hash = await crypto.subtle.digest('SHA-256', 
+        new TextEncoder().encode(studentId));
+    return crypto.subtle.importKey('raw', hash, 
+        { name: 'AES-GCM' }, false, ['decrypt']);
+}</code></pre>
+
+            <h3>Step 3: 编写解密脚本</h3>
+            <pre><code class="language-javascript">// 解密脚本
+async function decrypt(studentId, ciphertext, iv) {
+    const keyData = await crypto.subtle.digest('SHA-256',
+        new TextEncoder().encode(studentId));
+    const key = await crypto.subtle.importKey('raw', keyData,
+        { name: 'AES-GCM' }, false, ['decrypt']);
+    
+    const decrypted = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: iv },
+        key,
+        ciphertext
+    );
+    
+    return new TextDecoder().decode(decrypted);
+}</code></pre>
+
+            <h3>Step 4: 爆破学号获取 Flag</h3>
+            <p>由于学号格式可预测（如 <code>2026xxxxxx</code>），可以枚举可能的学号进行解密尝试：</p>
+            <pre><code class="language-python">import hashlib
+from Crypto.Cipher import AES
+
+# 已知参数
+iv = b'moectf2026iv'
+ciphertext = base64.b64decode(encrypted_data)
+
+# 爆破学号
+for sid in range(2026000000, 2026999999):
+    key = hashlib.sha256(str(sid).encode()).digest()
+    cipher = AES.new(key, AES.MODE_GCM, nonce=iv)
+    try:
+        plaintext = cipher.decrypt_and_verify(ciphertext[:-16], ciphertext[-16:])
+        print(f"学号: {sid}")
+        print(f"明文: {plaintext.decode()}")
+        break
+    except:
+        continue</code></pre>
+
+            <h2>知识总结</h2>
+            <p>遇到 AES-GCM 加密题时，重点关注：</p>
+            <ol>
+                <li><strong>Key 在哪里生成？</strong> — 是否来源于可预测的数据</li>
+                <li><strong>IV 是否固定？</strong> — 固定 IV 降低了安全性</li>
+                <li><strong>密钥是否可预测？</strong> — 学号、用户名等都是弱密钥来源</li>
+                <li><strong>密文是否暴露在前端？</strong> — 前端加密 ≠ 安全</li>
+            </ol>
+
+            <blockquote>
+                在 CTF 和真实安全场景中，很多漏洞不是出现在加密算法，而是出现在密钥设计。
+                分析加密系统时，首先应该思考：Key 从哪里来？是否可以预测？是否可以爆破？
+            </blockquote>
+
+        </div>
+
+        <!-- FLAG -->
+        <div class="flag-box">
+            <div class="flag-header" id="flagHeader">
+                <span class="flag-label">&#128683; Flag (点击展开)</span>
+                <span class="flag-toggle" id="flagToggle">&#9660;</span>
+            </div>
+            <div class="flag-content" id="flagContent">
+                <div class="flag-text">moectf{AES_GCM_Weak_Key_Is_Dangerous}</div>
+            </div>
+        </div>
 
         <div class="article-tags">
-
-<span class="article-tag">#密码学</span>
-<span class="article-tag">#AES</span>
-<span class="article-tag">#AES-GCM</span>
-<span class="article-tag">#CTF</span>
-<span class="article-tag">#Web安全</span>
-
-</div>
+            <span class="article-tag">#密码学</span>
+            <span class="article-tag">#AES</span>
+            <span class="article-tag">#AES-GCM</span>
+            <span class="article-tag">#CTF</span>
+            <span class="article-tag">#Web安全</span>
+            <span class="article-tag">#弱密钥</span>
+        </div>
 
         <div class="article-nav">
-            <a href="post3.html">&larr; 上一篇文章</a>
-            <a href="../index.html#projects" class="next">返回作品集 &rarr;</a>
+            <a href="../ctf.html">&larr; 返回题解列表</a>
+            <a href="post5.html" class="next">下一题解 &rarr;</a>
         </div>
 
         <a href="../index.html" class="back-btn">&larr; 返回首页</a>
@@ -908,17 +626,30 @@ Key从哪里来？
 
     <footer>
         <div class="footer-text">
-            <p>&copy; 2026 张佳霖 - 个人网站 | <a href="https://github.com/Zzzhan999" target="_blank">GitHub</a></p>
+            <p>&copy; 2026 ZZZHAN - CTF 题解分享 | <a href="https://github.com/Zzzhan999" target="_blank">GitHub</a></p>
         </div>
     </footer>
 
     <script>
+        // Hamburger
         const hamburger = document.getElementById('hamburger');
         const navLinks = document.getElementById('navLinks');
         hamburger.addEventListener('click', () => {
             hamburger.classList.toggle('active');
             navLinks.classList.toggle('open');
         });
+
+        // Flag toggle
+        const flagHeader = document.getElementById('flagHeader');
+        const flagContent = document.getElementById('flagContent');
+        const flagToggle = document.getElementById('flagToggle');
+        flagHeader.addEventListener('click', () => {
+            flagContent.classList.toggle('open');
+            flagToggle.classList.toggle('open');
+        });
+
+        // Code highlighting
+        hljs.highlightAll();
     </script>
 </body>
 </html>

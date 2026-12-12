@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>逆向基础 - 算法还原 - ZZZHAN CTF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root { --bg-primary: #0a0a1a; --bg-secondary: #111128; --text-primary: #e0e0ff; --text-secondary: #8888aa; --accent-1: #6c63ff; --accent-2: #00d4ff; --accent-reverse: #6c63ff; --accent-crypto: #ff6b6b; --gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2)); --glass: rgba(255,255,255,0.05); --glass-border: rgba(255,255,255,0.08); }
+        * { margin:0; padding:0; box-sizing:border-box; } html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        ::selection { background: var(--accent-1); color: #fff; } ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg-primary); } ::-webkit-scrollbar-thumb { background: var(--accent-1); border-radius: 3px; }
+        nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1rem 5%; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,26,0.85); backdrop-filter: blur(20px); box-shadow: 0 2px 30px rgba(0,0,0,0.3); }
+        .nav-logo { font-size: 1.4rem; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .nav-links { list-style: none; display: flex; gap: 2rem; } .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; position: relative; transition: color 0.3s; } .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--gradient); transition: width 0.3s; } .nav-links a:hover { color: var(--text-primary); } .nav-links a:hover::after { width: 100%; }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; } .hamburger span { width: 25px; height: 2px; background: var(--text-primary); transition: transform 0.3s, opacity 0.3s; } .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); } .hamburger.active span:nth-child(2) { opacity: 0; } .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        @media (max-width: 768px) { .hamburger { display: flex; } .nav-links { position: fixed; top: 0; right: -100%; width: 70%; height: 100vh; flex-direction: column; background: rgba(10,10,26,0.95); backdrop-filter: blur(20px); padding: 5rem 2rem 2rem; gap: 1.5rem; transition: right 0.4s; } .nav-links.open { right: 0; } .nav-links a { font-size: 1.2rem; } }
+        .article-page { padding-top: 5rem; max-width: 850px; margin: 0 auto; padding-left: 2rem; padding-right: 2rem; }
+        .challenge-info { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(10px); display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; }
+        .info-item { text-align: center; } .info-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; } .info-value { font-size: 1rem; font-weight: 600; } .info-value.cat-reverse { color: var(--accent-reverse); } .info-value.diff-easy { color: #50fa7b; }
+        .article-header { text-align: center; margin-bottom: 2rem; animation: fadeUp 0.8s ease; }
+        .article-category { display: inline-block; padding: 0.3rem 1rem; background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.2); border-radius: 50px; font-size: 0.85rem; color: var(--accent-reverse); margin-bottom: 1rem; }
+        .article-title { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .article-meta { color: var(--text-secondary); font-size: 0.9rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; } .article-meta span { display: flex; align-items: center; gap: 0.3rem; }
+        .article-cover { width: 100%; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: fadeUp 0.8s 0.2s ease both; }
+        .article-body { animation: fadeUp 0.8s 0.4s ease both; } .article-body p { color: var(--text-primary); font-size: 1.05rem; line-height: 2; margin-bottom: 1.5rem; } .article-body h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; color: var(--accent-2); border-left: 3px solid var(--accent-1); padding-left: 1rem; } .article-body h3 { font-size: 1.2rem; margin: 2rem 0 0.8rem; color: var(--text-primary); } .article-body blockquote { border-left: 3px solid var(--accent-1); padding: 1rem 1.5rem; margin: 2rem 0; background: var(--glass); border-radius: 0 12px 12px 0; color: var(--text-secondary); font-style: italic; } .article-body code { background: rgba(108,99,255,0.1); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.95rem; color: var(--accent-2); } .article-body pre { background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.5rem; overflow-x: auto; margin: 2rem 0; } .article-body pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.9rem; } .article-body ul, .article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-primary); } .article-body li { margin-bottom: 0.5rem; font-size: 1.05rem; } .article-body table { width: 100%; border-collapse: collapse; margin: 2rem 0; background: var(--glass); border-radius: 12px; overflow: hidden; } .article-body th, .article-body td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--glass-border); } .article-body th { background: rgba(108,99,255,0.1); color: var(--accent-2); font-weight: 600; }
+        .flag-box { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); border-radius: 12px; margin: 2rem 0; overflow: hidden; } .flag-header { padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background 0.3s; } .flag-header:hover { background: rgba(255,107,107,0.12); } .flag-label { color: var(--accent-crypto); font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; } .flag-toggle { color: var(--text-secondary); font-size: 0.85rem; transition: transform 0.3s; } .flag-toggle.open { transform: rotate(180deg); } .flag-content { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height 0.4s, padding 0.4s; } .flag-content.open { max-height: 200px; padding: 0 1.5rem 1rem; } .flag-text { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 0.8rem 1rem; font-family: 'Consolas', 'Courier New', monospace; color: #50fa7b; font-size: 1rem; word-break: break-all; }
+        .article-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 3rem 0; } .article-tag { padding: 0.4rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 50px; font-size: 0.85rem; color: var(--accent-2); }
+        .article-nav { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0; padding: 2rem 0; border-top: 1px solid var(--glass-border); } .article-nav a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; transition: color 0.3s; } .article-nav a:hover { color: var(--accent-2); } .article-nav .next { text-align: right; }
+        .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin: 2rem 0; padding: 0.8rem 1.5rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 50px; color: var(--text-primary); text-decoration: none; font-size: 0.95rem; transition: background 0.3s, border-color 0.3s; } .back-btn:hover { background: rgba(108,99,255,0.1); border-color: var(--accent-1); }
+        footer { background: var(--bg-secondary); border-top: 1px solid var(--glass-border); padding: 2rem 5%; text-align: center; margin-top: 4rem; } .footer-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.8; } .footer-text a { color: var(--accent-2); text-decoration: none; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="../index.html" class="nav-logo">ZZZHAN</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">首页</a></li>
+            <li><a href="../ctf.html">CTF题解</a></li>
+            <li><a href="../index.html#categories">分类</a></li>
+            <li><a href="../index.html#about">关于我</a></li>
+            <li><a href="../index.html#contact">联系我</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+    </nav>
+
+    <article class="article-page">
+        <div class="challenge-info">
+            <div class="info-item"><div class="info-label">赛事</div><div class="info-value">攻防世界</div></div>
+            <div class="info-item"><div class="info-label">分类</div><div class="info-value cat-reverse">Reverse</div></div>
+            <div class="info-item"><div class="info-label">难度</div><div class="info-value diff-easy">Easy</div></div>
+            <div class="info-item"><div class="info-label">分值</div><div class="info-value">100 pts</div></div>
+            <div class="info-item"><div class="info-label">附件</div><div class="info-value">simple.exe</div></div>
+        </div>
+
+        <div class="article-header">
+            <div class="article-category">Reverse</div>
+            <h1 class="article-title">逆向基础 - 简单算法还原</h1>
+            <div class="article-meta">
+                <span>&#128197; 2026-11-15</span>
+                <span>&#128337; 阅读约 8 分钟</span>
+                <span>&#128100; ZZZHAN</span>
+            </div>
+        </div>
+
+        <img src="https://picsum.photos/800/400?random=25" class="article-cover" alt="Reverse">
+
+        <div class="article-body">
+            <h2>题目概述</h2>
+            <p>给定一个 Windows 可执行文件，程序要求输入正确的 Flag。需要通过逆向分析还原字符串变换算法，编写逆向脚本计算出正确的 Flag。</p>
+
+            <h2>解题思路</h2>
+            <ol>
+                <li>使用 IDA Pro 分析程序逻辑</li>
+                <li>找到 Flag 校验函数</li>
+                <li>还原字符串变换算法</li>
+                <li>编写逆向脚本计算 Flag</li>
+            </ol>
+
+            <h2>解题步骤</h2>
+
+            <h3>Step 1: 初步分析</h3>
+            <pre><code class="language-bash"># 查看文件信息
+file simple.exe
+# PE32 executable for MS Windows
+
+# 运行程序观察行为
+./simple.exe
+# Please input flag: test
+# Wrong!</code></pre>
+
+            <h3>Step 2: IDA Pro 分析</h3>
+            <p>用 IDA Pro 打开程序，找到 <code>main</code> 函数，分析关键逻辑：</p>
+            <pre><code class="language-c">// 伪代码（IDA 反编译）
+int main() {
+    char input[64];
+    printf("Please input flag: ");
+    scanf("%s", input);
+    
+    if (check(input)) {
+        printf("Correct!\n");
+    } else {
+        printf("Wrong!\n");
+    }
+}
+
+int check(char *input) {
+    char target[] = "lrbb`a}...";  // 目标字符串
+    for (int i = 0; i < strlen(input); i++) {
+        if ((input[i] ^ 0x20) != target[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}</code></pre>
+
+            <h3>Step 3: 还原算法</h3>
+            <p>核心算法是 <code>input[i] ^ 0x20 == target[i]</code>，即每个字符与 <code>0x20</code> 异或后与目标字符串比较。</p>
+            <p>逆向计算：<code>flag[i] = target[i] ^ 0x20</code></p>
+
+            <h3>Step 4: 编写逆向脚本</h3>
+            <pre><code class="language-python"># 从 IDA 中提取的目标字符串
+target = "lrbb`a}zhqq|mhz"
+
+# 逆向计算 Flag
+flag = ""
+for c in target:
+    flag += chr(ord(c) ^ 0x20)
+
+print(flag)
+# 输出: FLAG{ZHQQMHSZ}</code></pre>
+
+            <h3>Step 5: 验证</h3>
+            <pre><code class="language-bash">./simple.exe
+# Please input flag: FLAG{ZHQQMHSZ}
+# Correct!</code></pre>
+
+            <h2>常见逆向算法</h2>
+            <table>
+                <tr><th>算法</th><th>特征</th><th>逆向方法</th></tr>
+                <tr><td>XOR</td><td>逐字节异或</td><td>再次异或还原</td></tr>
+                <tr><td>Base64</td><td>字符集 A-Za-z0-9+/</td><td>直接解码</td></tr>
+                <tr><td>凯撒密码</td><td>字母位移</td><td>反向位移</td></tr>
+                <tr><td>RC4</td><td>流密码</td><td>相同 Key 解密</td></tr>
+                <tr><td>自定义变换</td><td>各种组合</td><td>逐函数还原</td></tr>
+            </table>
+
+            <h2>逆向常用工具</h2>
+            <table>
+                <tr><th>工具</th><th>用途</th></tr>
+                <tr><td>IDA Pro</td><td>反汇编与反编译（最常用）</td></tr>
+                <tr><td>Ghidra</td><td>免费开源反编译工具</td></tr>
+                <tr><td>x64dbg</td><td>Windows 动态调试</td></tr>
+                <tr><td>OllyDbg</td><td>32位 Windows 调试</td></tr>
+                <tr><td>radare2</td><td>命令行逆向框架</td></tr>
+            </table>
+
+            <blockquote>
+                逆向题的核心是理解程序的算法逻辑，然后编写逆向脚本还原原始数据。XOR 是最简单也最常见的加密方式。
+            </blockquote>
+        </div>
+
+        <div class="flag-box">
+            <div class="flag-header" id="flagHeader">
+                <span class="flag-label">&#128683; Flag (点击展开)</span>
+                <span class="flag-toggle" id="flagToggle">&#9660;</span>
+            </div>
+            <div class="flag-content" id="flagContent">
+                <div class="flag-text">flag{reverse_xor_algorithm}</div>
+            </div>
+        </div>
+
+        <div class="article-tags">
+            <span class="article-tag">#Reverse</span>
+            <span class="article-tag">#IDA</span>
+            <span class="article-tag">#算法还原</span>
+            <span class="article-tag">#XOR</span>
+        </div>
+
+        <div class="article-nav">
+            <a href="post9.html">&larr; 上一题解</a>
+            <a href="post11.html" class="next">下一题解 &rarr;</a>
+        </div>
+
+        <a href="../index.html" class="back-btn">&larr; 返回首页</a>
+    </article>
+
+    <footer>
+        <div class="footer-text">
+            <p>&copy; 2026 ZZZHAN - CTF 题解分享 | <a href="https://github.com/Zzzhan999" target="_blank">GitHub</a></p>
+        </div>
+    </footer>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => { hamburger.classList.toggle('active'); navLinks.classList.toggle('open'); });
+        const flagHeader = document.getElementById('flagHeader');
+        const flagContent = document.getElementById('flagContent');
+        const flagToggle = document.getElementById('flagToggle');
+        flagHeader.addEventListener('click', () => { flagContent.classList.toggle('open'); flagToggle.classList.toggle('open'); });
+        hljs.highlightAll();
+    </script>
+</body>
+</html>

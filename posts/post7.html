@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片隐写 LSB - ZZZHAN CTF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root { --bg-primary: #0a0a1a; --bg-secondary: #111128; --text-primary: #e0e0ff; --text-secondary: #8888aa; --accent-1: #6c63ff; --accent-2: #00d4ff; --accent-misc: #50fa7b; --accent-crypto: #ff6b6b; --gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2)); --glass: rgba(255,255,255,0.05); --glass-border: rgba(255,255,255,0.08); }
+        * { margin:0; padding:0; box-sizing:border-box; } html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        ::selection { background: var(--accent-1); color: #fff; } ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg-primary); } ::-webkit-scrollbar-thumb { background: var(--accent-1); border-radius: 3px; }
+        nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1rem 5%; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,26,0.85); backdrop-filter: blur(20px); box-shadow: 0 2px 30px rgba(0,0,0,0.3); }
+        .nav-logo { font-size: 1.4rem; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .nav-links { list-style: none; display: flex; gap: 2rem; } .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; position: relative; transition: color 0.3s; } .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--gradient); transition: width 0.3s; } .nav-links a:hover { color: var(--text-primary); } .nav-links a:hover::after { width: 100%; }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; } .hamburger span { width: 25px; height: 2px; background: var(--text-primary); transition: transform 0.3s, opacity 0.3s; } .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); } .hamburger.active span:nth-child(2) { opacity: 0; } .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        @media (max-width: 768px) { .hamburger { display: flex; } .nav-links { position: fixed; top: 0; right: -100%; width: 70%; height: 100vh; flex-direction: column; background: rgba(10,10,26,0.95); backdrop-filter: blur(20px); padding: 5rem 2rem 2rem; gap: 1.5rem; transition: right 0.4s; } .nav-links.open { right: 0; } .nav-links a { font-size: 1.2rem; } }
+        .article-page { padding-top: 5rem; max-width: 850px; margin: 0 auto; padding-left: 2rem; padding-right: 2rem; }
+        .challenge-info { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(10px); display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; }
+        .info-item { text-align: center; } .info-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; } .info-value { font-size: 1rem; font-weight: 600; } .info-value.cat-misc { color: var(--accent-misc); } .info-value.diff-easy { color: #50fa7b; }
+        .article-header { text-align: center; margin-bottom: 2rem; animation: fadeUp 0.8s ease; }
+        .article-category { display: inline-block; padding: 0.3rem 1rem; background: rgba(80,250,123,0.15); border: 1px solid rgba(80,250,123,0.2); border-radius: 50px; font-size: 0.85rem; color: var(--accent-misc); margin-bottom: 1rem; }
+        .article-title { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .article-meta { color: var(--text-secondary); font-size: 0.9rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; } .article-meta span { display: flex; align-items: center; gap: 0.3rem; }
+        .article-cover { width: 100%; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: fadeUp 0.8s 0.2s ease both; }
+        .article-body { animation: fadeUp 0.8s 0.4s ease both; } .article-body p { color: var(--text-primary); font-size: 1.05rem; line-height: 2; margin-bottom: 1.5rem; } .article-body h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; color: var(--accent-2); border-left: 3px solid var(--accent-1); padding-left: 1rem; } .article-body h3 { font-size: 1.2rem; margin: 2rem 0 0.8rem; color: var(--text-primary); } .article-body blockquote { border-left: 3px solid var(--accent-1); padding: 1rem 1.5rem; margin: 2rem 0; background: var(--glass); border-radius: 0 12px 12px 0; color: var(--text-secondary); font-style: italic; } .article-body code { background: rgba(108,99,255,0.1); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.95rem; color: var(--accent-2); } .article-body pre { background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.5rem; overflow-x: auto; margin: 2rem 0; } .article-body pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.9rem; } .article-body ul, .article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-primary); } .article-body li { margin-bottom: 0.5rem; font-size: 1.05rem; } .article-body table { width: 100%; border-collapse: collapse; margin: 2rem 0; background: var(--glass); border-radius: 12px; overflow: hidden; } .article-body th, .article-body td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--glass-border); } .article-body th { background: rgba(108,99,255,0.1); color: var(--accent-2); font-weight: 600; }
+        .flag-box { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); border-radius: 12px; margin: 2rem 0; overflow: hidden; } .flag-header { padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background 0.3s; } .flag-header:hover { background: rgba(255,107,107,0.12); } .flag-label { color: var(--accent-crypto); font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; } .flag-toggle { color: var(--text-secondary); font-size: 0.85rem; transition: transform 0.3s; } .flag-toggle.open { transform: rotate(180deg); } .flag-content { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height 0.4s, padding 0.4s; } .flag-content.open { max-height: 200px; padding: 0 1.5rem 1rem; } .flag-text { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 0.8rem 1rem; font-family: 'Consolas', 'Courier New', monospace; color: #50fa7b; font-size: 1rem; word-break: break-all; }
+        .article-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 3rem 0; } .article-tag { padding: 0.4rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 50px; font-size: 0.85rem; color: var(--accent-2); }
+        .article-nav { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0; padding: 2rem 0; border-top: 1px solid var(--glass-border); } .article-nav a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; transition: color 0.3s; } .article-nav a:hover { color: var(--accent-2); } .article-nav .next { text-align: right; }
+        .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin: 2rem 0; padding: 0.8rem 1.5rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 50px; color: var(--text-primary); text-decoration: none; font-size: 0.95rem; transition: background 0.3s, border-color 0.3s; } .back-btn:hover { background: rgba(108,99,255,0.1); border-color: var(--accent-1); }
+        footer { background: var(--bg-secondary); border-top: 1px solid var(--glass-border); padding: 2rem 5%; text-align: center; margin-top: 4rem; } .footer-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.8; } .footer-text a { color: var(--accent-2); text-decoration: none; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="../index.html" class="nav-logo">ZZZHAN</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">首页</a></li>
+            <li><a href="../ctf.html">CTF题解</a></li>
+            <li><a href="../index.html#categories">分类</a></li>
+            <li><a href="../index.html#about">关于我</a></li>
+            <li><a href="../index.html#contact">联系我</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+    </nav>
+
+    <article class="article-page">
+        <div class="challenge-info">
+            <div class="info-item"><div class="info-label">赛事</div><div class="info-value">攻防世界</div></div>
+            <div class="info-item"><div class="info-label">分类</div><div class="info-value cat-misc">Misc</div></div>
+            <div class="info-item"><div class="info-label">难度</div><div class="info-value diff-easy">Easy</div></div>
+            <div class="info-item"><div class="info-label">分值</div><div class="info-value">80 pts</div></div>
+            <div class="info-item"><div class="info-label">附件</div><div class="info-value">flag.png</div></div>
+        </div>
+
+        <div class="article-header">
+            <div class="article-category">Misc</div>
+            <h1 class="article-title">图片隐写 - LSB 隐藏信息提取</h1>
+            <div class="article-meta">
+                <span>&#128197; 2026-10-25</span>
+                <span>&#128337; 阅读约 6 分钟</span>
+                <span>&#128100; ZZZHAN</span>
+            </div>
+        </div>
+
+        <img src="https://picsum.photos/800/400?random=22" class="article-cover" alt="隐写">
+
+        <div class="article-body">
+            <h2>题目概述</h2>
+            <p>给定一张 PNG 图片，Flag 被隐藏在图片像素的最低有效位（LSB）中。需要使用隐写工具提取隐藏数据。</p>
+
+            <h2>解题思路</h2>
+            <ol>
+                <li>检查图片基本信息（尺寸、格式、元数据）</li>
+                <li>使用 StegSolve 分析各颜色通道</li>
+                <li>提取 LSB 隐藏的数据</li>
+            </ol>
+
+            <h2>LSB 隐写原理</h2>
+            <p>LSB（Least Significant Bit）隐写是一种将信息隐藏在图片像素最低位的技术。由于修改最低位对图片视觉效果几乎无影响，因此可以隐蔽地存储数据。</p>
+
+            <p>每个像素由 RGB 三个通道组成，每个通道 8 位（0-255）。修改最低位（第 0 位）只会让颜色值变化 1，人眼几乎无法察觉。</p>
+
+            <pre><code class="language-text">原始像素: R=150 (10010110)  G=200 (11001000)  B=100 (01100100)
+隐藏数据: 1, 0, 1
+修改后:   R=151 (10010111)  G=200 (11001000)  B=101 (01100101)
+                                     ↑不变         ↑变化</code></pre>
+
+            <h2>解题步骤</h2>
+
+            <h3>Step 1: 检查图片基本信息</h3>
+            <pre><code class="language-bash"># 查看图片信息
+file flag.png
+# 输出: PNG image data, 400 x 400, 8-bit/color RGB, non-interlaced
+
+# 查看元数据
+exiftool flag.png</code></pre>
+
+            <h3>Step 2: 使用 StegSolve 分析</h3>
+            <p>打开 StegSolve，加载图片，切换查看各颜色通道的 Bit Plane：</p>
+            <ul>
+                <li>Red plane 0</li>
+                <li>Green plane 0</li>
+                <li>Blue plane 0</li>
+            </ul>
+            <p>在某个通道的最低位平面中可以看到隐藏的文字或二维码。</p>
+
+            <h3>Step 3: 使用 Python 提取 LSB 数据</h3>
+            <pre><code class="language-python">from PIL import Image
+
+img = Image.open('flag.png')
+width, height = img.size
+bits = []
+
+for y in range(height):
+    for x in range(width):
+        r, g, b = img.getpixel((x, y))
+        bits.append(r & 1)  # 提取红色通道最低位
+        bits.append(g & 1)  # 提取绿色通道最低位
+        bits.append(b & 1)  # 提取蓝色通道最低位
+
+# 将 bit 序列转换为字节
+data = []
+for i in range(0, len(bits), 8):
+    byte = 0
+    for j in range(8):
+        if i + j < len(bits):
+            byte = (byte << 1) | bits[i + j]
+    data.append(byte)
+
+result = bytes(data)
+# 查找 flag
+print(result[:200])</code></pre>
+
+            <h3>Step 4: 使用 zsteg 自动提取（Ruby 工具）</h3>
+            <pre><code class="language-bash"># 安装 zsteg
+gem install zsteg
+
+# 自动检测 LSB 隐写
+zsteg flag.png
+
+# 指定通道提取
+zsteg -b 1 -a flag.png</code></pre>
+
+            <h2>常用隐写工具</h2>
+            <table>
+                <tr><th>工具</th><th>用途</th><th>平台</th></tr>
+                <tr><td>StegSolve</td><td>查看各 Bit Plane</td><td>Java (跨平台)</td></tr>
+                <tr><td>zsteg</td><td>自动检测 LSB 隐写</td><td>Linux (Ruby)</td></tr>
+                <tr><td>steghide</td><td>嵌入/提取隐藏数据</td><td>Linux</td></tr>
+                <tr><td>binwalk</td><td>检测文件中的隐藏文件</td><td>Linux</td></tr>
+                <tr><td>foremost</td><td>文件恢复与提取</td><td>Linux</td></tr>
+            </table>
+
+            <blockquote>
+                LSB 隐写是 Misc 类题目中最基础也最常见的隐写方式，掌握 StegSolve 和 zsteg 的使用是必备技能。
+            </blockquote>
+        </div>
+
+        <div class="flag-box">
+            <div class="flag-header" id="flagHeader">
+                <span class="flag-label">&#128683; Flag (点击展开)</span>
+                <span class="flag-toggle" id="flagToggle">&#9660;</span>
+            </div>
+            <div class="flag-content" id="flagContent">
+                <div class="flag-text">flag{lsb_steganography_hidden}</div>
+            </div>
+        </div>
+
+        <div class="article-tags">
+            <span class="article-tag">#Misc</span>
+            <span class="article-tag">#隐写</span>
+            <span class="article-tag">#LSB</span>
+            <span class="article-tag">#StegSolve</span>
+        </div>
+
+        <div class="article-nav">
+            <a href="post6.html">&larr; 上一题解</a>
+            <a href="post8.html" class="next">下一题解 &rarr;</a>
+        </div>
+
+        <a href="../index.html" class="back-btn">&larr; 返回首页</a>
+    </article>
+
+    <footer>
+        <div class="footer-text">
+            <p>&copy; 2026 ZZZHAN - CTF 题解分享 | <a href="https://github.com/Zzzhan999" target="_blank">GitHub</a></p>
+        </div>
+    </footer>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => { hamburger.classList.toggle('active'); navLinks.classList.toggle('open'); });
+        const flagHeader = document.getElementById('flagHeader');
+        const flagContent = document.getElementById('flagContent');
+        const flagToggle = document.getElementById('flagToggle');
+        flagHeader.addEventListener('click', () => { flagContent.classList.toggle('open'); flagToggle.classList.toggle('open'); });
+        hljs.highlightAll();
+    </script>
+</body>
+</html>

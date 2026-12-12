@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内存取证 Volatility - ZZZHAN CTF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root { --bg-primary: #0a0a1a; --bg-secondary: #111128; --text-primary: #e0e0ff; --text-secondary: #8888aa; --accent-1: #6c63ff; --accent-2: #00d4ff; --accent-forensics: #ff79c6; --accent-crypto: #ff6b6b; --gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2)); --glass: rgba(255,255,255,0.05); --glass-border: rgba(255,255,255,0.08); }
+        * { margin:0; padding:0; box-sizing:border-box; } html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        ::selection { background: var(--accent-1); color: #fff; } ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg-primary); } ::-webkit-scrollbar-thumb { background: var(--accent-1); border-radius: 3px; }
+        nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1rem 5%; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,26,0.85); backdrop-filter: blur(20px); box-shadow: 0 2px 30px rgba(0,0,0,0.3); }
+        .nav-logo { font-size: 1.4rem; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .nav-links { list-style: none; display: flex; gap: 2rem; } .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; position: relative; transition: color 0.3s; } .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--gradient); transition: width 0.3s; } .nav-links a:hover { color: var(--text-primary); } .nav-links a:hover::after { width: 100%; }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; } .hamburger span { width: 25px; height: 2px; background: var(--text-primary); transition: transform 0.3s, opacity 0.3s; } .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); } .hamburger.active span:nth-child(2) { opacity: 0; } .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        @media (max-width: 768px) { .hamburger { display: flex; } .nav-links { position: fixed; top: 0; right: -100%; width: 70%; height: 100vh; flex-direction: column; background: rgba(10,10,26,0.95); backdrop-filter: blur(20px); padding: 5rem 2rem 2rem; gap: 1.5rem; transition: right 0.4s; } .nav-links.open { right: 0; } .nav-links a { font-size: 1.2rem; } }
+        .article-page { padding-top: 5rem; max-width: 850px; margin: 0 auto; padding-left: 2rem; padding-right: 2rem; }
+        .challenge-info { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(10px); display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; }
+        .info-item { text-align: center; } .info-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; } .info-value { font-size: 1rem; font-weight: 600; } .info-value.cat-forensics { color: var(--accent-forensics); } .info-value.diff-medium { color: #ffa500; }
+        .article-header { text-align: center; margin-bottom: 2rem; animation: fadeUp 0.8s ease; }
+        .article-category { display: inline-block; padding: 0.3rem 1rem; background: rgba(255,121,198,0.15); border: 1px solid rgba(255,121,198,0.2); border-radius: 50px; font-size: 0.85rem; color: var(--accent-forensics); margin-bottom: 1rem; }
+        .article-title { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .article-meta { color: var(--text-secondary); font-size: 0.9rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; } .article-meta span { display: flex; align-items: center; gap: 0.3rem; }
+        .article-cover { width: 100%; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: fadeUp 0.8s 0.2s ease both; }
+        .article-body { animation: fadeUp 0.8s 0.4s ease both; } .article-body p { color: var(--text-primary); font-size: 1.05rem; line-height: 2; margin-bottom: 1.5rem; } .article-body h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; color: var(--accent-2); border-left: 3px solid var(--accent-1); padding-left: 1rem; } .article-body h3 { font-size: 1.2rem; margin: 2rem 0 0.8rem; color: var(--text-primary); } .article-body blockquote { border-left: 3px solid var(--accent-1); padding: 1rem 1.5rem; margin: 2rem 0; background: var(--glass); border-radius: 0 12px 12px 0; color: var(--text-secondary); font-style: italic; } .article-body code { background: rgba(108,99,255,0.1); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.95rem; color: var(--accent-2); } .article-body pre { background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.5rem; overflow-x: auto; margin: 2rem 0; } .article-body pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.9rem; } .article-body ul, .article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-primary); } .article-body li { margin-bottom: 0.5rem; font-size: 1.05rem; } .article-body table { width: 100%; border-collapse: collapse; margin: 2rem 0; background: var(--glass); border-radius: 12px; overflow: hidden; } .article-body th, .article-body td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--glass-border); } .article-body th { background: rgba(108,99,255,0.1); color: var(--accent-2); font-weight: 600; }
+        .flag-box { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); border-radius: 12px; margin: 2rem 0; overflow: hidden; } .flag-header { padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background 0.3s; } .flag-header:hover { background: rgba(255,107,107,0.12); } .flag-label { color: var(--accent-crypto); font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; } .flag-toggle { color: var(--text-secondary); font-size: 0.85rem; transition: transform 0.3s; } .flag-toggle.open { transform: rotate(180deg); } .flag-content { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height 0.4s, padding 0.4s; } .flag-content.open { max-height: 200px; padding: 0 1.5rem 1rem; } .flag-text { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 0.8rem 1rem; font-family: 'Consolas', 'Courier New', monospace; color: #50fa7b; font-size: 1rem; word-break: break-all; }
+        .article-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 3rem 0; } .article-tag { padding: 0.4rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 50px; font-size: 0.85rem; color: var(--accent-2); }
+        .article-nav { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0; padding: 2rem 0; border-top: 1px solid var(--glass-border); } .article-nav a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; transition: color 0.3s; } .article-nav a:hover { color: var(--accent-2); } .article-nav .next { text-align: right; }
+        .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin: 2rem 0; padding: 0.8rem 1.5rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 50px; color: var(--text-primary); text-decoration: none; font-size: 0.95rem; transition: background 0.3s, border-color 0.3s; } .back-btn:hover { background: rgba(108,99,255,0.1); border-color: var(--accent-1); }
+        footer { background: var(--bg-secondary); border-top: 1px solid var(--glass-border); padding: 2rem 5%; text-align: center; margin-top: 4rem; } .footer-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.8; } .footer-text a { color: var(--accent-2); text-decoration: none; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="../index.html" class="nav-logo">ZZZHAN</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">首页</a></li>
+            <li><a href="../ctf.html">CTF题解</a></li>
+            <li><a href="../index.html#categories">分类</a></li>
+            <li><a href="../index.html#about">关于我</a></li>
+            <li><a href="../index.html#contact">联系我</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+    </nav>
+
+    <article class="article-page">
+        <div class="challenge-info">
+            <div class="info-item"><div class="info-label">赛事</div><div class="info-value">CTFShow</div></div>
+            <div class="info-item"><div class="info-label">分类</div><div class="info-value cat-forensics">Forensics</div></div>
+            <div class="info-item"><div class="info-label">难度</div><div class="info-value diff-medium">Medium</div></div>
+            <div class="info-item"><div class="info-label">分值</div><div class="info-value">200 pts</div></div>
+            <div class="info-item"><div class="info-label">附件</div><div class="info-value">memory.raw</div></div>
+        </div>
+
+        <div class="article-header">
+            <div class="article-category">Forensics</div>
+            <h1 class="article-title">内存取证 - Volatility 分析</h1>
+            <div class="article-meta">
+                <span>&#128197; 2026-11-20</span>
+                <span>&#128337; 阅读约 12 分钟</span>
+                <span>&#128100; ZZZHAN</span>
+            </div>
+        </div>
+
+        <img src="https://picsum.photos/800/400?random=26" class="article-cover" alt="Forensics">
+
+        <div class="article-body">
+            <h2>题目概述</h2>
+            <p>给定一个 Windows 内存镜像文件 <code>memory.raw</code>，需要使用 Volatility 分析内存中的进程信息、网络连接和隐藏数据，最终找到 Flag。</p>
+
+            <h2>解题思路</h2>
+            <ol>
+                <li>确定内存镜像的操作系统版本</li>
+                <li>列出进程列表，寻找可疑进程</li>
+                <li>分析网络连接和注册表</li>
+                <li>提取可疑进程的内存数据</li>
+            </ol>
+
+            <h2>解题步骤</h2>
+
+            <h3>Step 1: 识别系统版本</h3>
+            <pre><code class="language-bash">volatility -f memory.raw imageinfo
+# 或使用 Volatility 3
+vol3 -f memory.raw windows.info
+
+# 输出示例:
+# Suggested Profile(s): Win7SP1x64
+# OS: Windows 7 SP1</code></pre>
+
+            <h3>Step 2: 列出进程</h3>
+            <pre><code class="language-bash">volatility -f memory.raw --profile=Win7SP1x64 pslist
+
+# 查找可疑进程
+# 注意: ctf.exe, notepad.exe 等可能包含 Flag</code></pre>
+
+            <h3>Step 3: 查看网络连接</h3>
+            <pre><code class="language-bash">volatility -f memory.raw --profile=Win7SP1x64 netscan
+
+# 查找异常网络连接
+# 可疑: 外部 IP + 非标准端口</code></pre>
+
+            <h3>Step 4: 查看命令行历史</h3>
+            <pre><code class="language-bash">volatility -f memory.raw --profile=Win7SP1x64 cmdscan
+
+# 输出示例:
+# Command #1: echo flag{...} > C:\Users\Public\flag.txt
+# Command #2: notepad C:\Users\Public\flag.txt</code></pre>
+
+            <h3>Step 5: 提取 Notepad 内容</h3>
+            <pre><code class="language-bash"># 方法1: 提取 notepad 进程内存
+volatility -f memory.raw --profile=Win7SP1x64 memdump -p <PID> -D output/
+
+# 方法2: 使用 editbox 插件查看编辑框内容
+volatility -f memory.raw --profile=Win7SP1x64 editbox
+
+# 输出示例:
+# Process: notepad.exe, Text: flag{volatility_memory_forensics}</code></pre>
+
+            <h3>Step 6: 搜索 Flag 字符串</h3>
+            <pre><code class="language-bash"># 直接在内存中搜索 flag 字符串
+volatility -f memory.raw --profile=Win7SP1x64 yarascan -Y "flag{"
+
+# 或使用 strings + grep
+strings memory.raw | grep -i "flag{"</code></pre>
+
+            <h2>Volatility 常用插件</h2>
+            <table>
+                <tr><th>插件</th><th>用途</th></tr>
+                <tr><td><code>pslist</code></td><td>列出进程（EPROCESS 链表）</td></tr>
+                <tr><td><code>psscan</code></td><td>扫描进程（可发现隐藏进程）</td></tr>
+                <tr><td><code>netscan</code></td><td>网络连接信息</td></tr>
+                <tr><td><code>cmdscan</code></td><td>命令行历史</td></tr>
+                <tr><td><code>filescan</code></td><td>文件对象扫描</td></tr>
+                <tr><td><code>dumpfiles</code></td><td>提取文件</td></tr>
+                <tr><td><code>memdump</code></td><td>提取进程内存</td></tr>
+                <tr><td><code>editbox</code></td><td>编辑框文本内容</td></tr>
+                <tr><td><code>hashdump</code></td><td>提取密码哈希</td></tr>
+                <tr><td><code>printkey</code></td><td>注册表键值</td></tr>
+            </table>
+
+            <h2>Volatility 2 vs 3</h2>
+            <table>
+                <tr><th>版本</th><th>命令格式</th><th>特点</th></tr>
+                <tr><td>Volatility 2</td><td><code>volatility -f file --profile=X plugin</code></td><td>需手动指定 Profile</td></tr>
+                <tr><td>Volatility 3</td><td><code>vol3 -f file windows.plugin</code></td><td>自动识别系统</td></tr>
+            </table>
+
+            <blockquote>
+                内存取证是 Forensics 类题目的核心技能。Volatility 是最强大的内存分析工具，掌握常用插件的使用方法可以快速定位关键信息。
+            </blockquote>
+        </div>
+
+        <div class="flag-box">
+            <div class="flag-header" id="flagHeader">
+                <span class="flag-label">&#128683; Flag (点击展开)</span>
+                <span class="flag-toggle" id="flagToggle">&#9660;</span>
+            </div>
+            <div class="flag-content" id="flagContent">
+                <div class="flag-text">flag{volatility_memory_forensics}</div>
+            </div>
+        </div>
+
+        <div class="article-tags">
+            <span class="article-tag">#Forensics</span>
+            <span class="article-tag">#Volatility</span>
+            <span class="article-tag">#内存取证</span>
+            <span class="article-tag">#内存分析</span>
+        </div>
+
+        <div class="article-nav">
+            <a href="post10.html">&larr; 上一题解</a>
+            <a href="../ctf.html" class="next">返回题解列表 &rarr;</a>
+        </div>
+
+        <a href="../index.html" class="back-btn">&larr; 返回首页</a>
+    </article>
+
+    <footer>
+        <div class="footer-text">
+            <p>&copy; 2026 ZZZHAN - CTF 题解分享 | <a href="https://github.com/Zzzhan999" target="_blank">GitHub</a></p>
+        </div>
+    </footer>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => { hamburger.classList.toggle('active'); navLinks.classList.toggle('open'); });
+        const flagHeader = document.getElementById('flagHeader');
+        const flagContent = document.getElementById('flagContent');
+        const flagToggle = document.getElementById('flagToggle');
+        flagHeader.addEventListener('click', () => { flagContent.classList.toggle('open'); flagToggle.classList.toggle('open'); });
+        hljs.highlightAll();
+    </script>
+</body>
+</html>
